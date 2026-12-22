@@ -1,0 +1,22 @@
+diff --git a/eval.py b/eval.py
+index 3f02351..6736a5b 100644
+--- a/eval.py
++++ b/eval.py
+@@ -636,7 +636,7 @@ def get_gt_agents(sample_token, helper, kept_classes, all_instances, only_valid)
+     for instance_token, v in future_just_xy_sample.items(): # iterate through agents
+         instance_info = future_xy_sample[instance_token]
+         v_past = past_just_xy_sample[instance_token]
+-        if (len(instance_info) == 0 or instance_info[0]['category_name'] not in kept_classes): # not the category of interest or no info
++        if helper.get_sample_annotation(instance_token, sample_token)['category_name'] not in kept_classes: # not the category of interest
+                 continue
+ 
+         # only valid, nuScene only evaluate a subset of objects present at t=0
+@@ -667,7 +667,7 @@ def get_gt_agents(sample_token, helper, kept_classes, all_instances, only_valid)
+         gt_availability = np.zeros(shape=(cfg.future_frame_num))
+         gt_availability[:v.shape[0]] = 1
+         gt_full_length = np.zeros(shape=(cfg.future_frame_num, 2))
+-        gt_full_length[:v.shape[0], :] = copy.deepcopy(v.astype(np.float32))
++        gt_full_length[:v.shape[0], :] = copy.deepcopy(v.reshape(-1, 2).astype(np.float32)) # reshape: v has shape (0,) in the last annotated frame
+ 
+         gt_agent_pred = GTAgent(
+                 instance_token = instance_token,
